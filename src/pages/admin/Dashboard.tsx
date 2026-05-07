@@ -1,30 +1,35 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { supabase } from '../../lib/supabase';
-import { ExternalLink } from 'lucide-react';
+import { Package, Eye, MousePointer } from 'lucide-react';
 
 const Dashboard = () => {
   const [stats, setStats] = useState({
     products: 0,
+    views: 0,
   });
 
   useEffect(() => {
     const fetchStats = async () => {
+      // 1. Get Product Count
       const { count: productCount } = await supabase
         .from('products')
         .select('*', { count: 'exact', head: true });
 
+      // 2. Get Views Count (from our new table)
+      const { count: viewsCount } = await supabase
+        .from('page_views')
+        .select('*', { count: 'exact', head: true });
+
       setStats({
         products: productCount || 0,
+        views: viewsCount || 0,
       });
     };
 
     fetchStats();
   }, []);
-
-  // REPLACE WITH YOUR VERCEL PROJECT URL
-  // e.g., https://vercel.com/your-username/luku-best-wholesale/analytics
-  const vercelAnalyticsLink = "https://vercel.com/dashboard";
 
   return (
     <div>
@@ -32,53 +37,48 @@ const Dashboard = () => {
         Dashboard Overview
       </h1>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-10">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
         
-        {/* Traffic Card - Now links to Vercel */}
-        <a 
-          href={vercelAnalyticsLink} 
-          target="_blank" 
-          rel="noopener noreferrer"
-          className="bg-bg-surface border border-border-subtle rounded-xl p-6 hover:border-gold transition-colors group cursor-pointer"
-        >
+        {/* Traffic Card - Shows Real Data */}
+        <div className="bg-bg-surface border border-border-subtle rounded-xl p-6 hover:border-gold transition-colors">
           <div className="flex justify-between items-start mb-2">
-            <p className="text-text-secondary text-sm">Site Traffic</p>
-            <ExternalLink size={16} className="text-text-secondary group-hover:text-gold transition-colors" />
+            <p className="text-text-secondary text-sm">Total Visits</p>
+            <Eye className="text-gold" size={20} />
           </div>
-          <p className="font-heading text-2xl font-bold text-text-primary group-hover:text-gold transition-colors">
-            View Analytics
+          <p className="font-heading text-4xl font-bold text-text-primary">
+            {stats.views.toLocaleString()}
           </p>
-          <p className="text-xs text-text-secondary mt-1">Opens Vercel Dashboard</p>
-        </a>
+          <p className="text-xs text-text-secondary mt-1">All time visitors</p>
+        </div>
 
         {/* Product Card */}
-        <div className="bg-bg-surface border border-border-subtle rounded-xl p-6">
-          <p className="text-text-secondary text-sm mb-1">Total Bales</p>
-          <p className="font-heading text-3xl font-bold text-gold">{stats.products}</p>
+        <div className="bg-bg-surface border border-border-subtle rounded-xl p-6 hover:border-gold transition-colors">
+          <div className="flex justify-between items-start mb-2">
+            <p className="text-text-secondary text-sm">Total Bales</p>
+            <Package className="text-gold" size={20} />
+          </div>
+          <p className="font-heading text-4xl font-bold text-gold">{stats.products}</p>
+          <Link to="/admin/products" className="text-xs text-text-secondary hover:text-gold mt-1 block">Manage Products</Link>
         </div>
 
-        {/* Quick Links Card */}
+        {/* Quick Actions */}
         <div className="bg-bg-surface border border-border-subtle rounded-xl p-6">
-          <p className="text-text-secondary text-sm mb-3">Quick Actions</p>
-          <div className="flex flex-col gap-2">
-            <Link to="/admin/products/new" className="text-gold text-sm hover:underline">
-              + Add New Bale
+          <div className="flex justify-between items-start mb-2">
+            <p className="text-text-secondary text-sm">Quick Actions</p>
+            <MousePointer className="text-gold" size={20} />
+          </div>
+          <div className="mt-4 flex flex-col gap-2">
+            <Link to="/admin/products/new" className="btn-gold text-center text-sm py-2">
+              Add New Bale
             </Link>
-            <a href={vercelAnalyticsLink} target="_blank" rel="noopener noreferrer" className="text-text-secondary text-sm hover:text-gold">
-              Check Visitors
-            </a>
+            <Link to="/admin/products" className="btn-outline-gold text-center text-sm py-2">
+              View All
+            </Link>
           </div>
         </div>
 
       </div>
-
-      <div className="bg-gold/5 border border-gold/20 rounded-xl p-6">
-        <h3 className="font-heading font-semibold text-gold mb-2">How to see detailed stats</h3>
-        <p className="text-text-secondary text-sm">
-          Click the <strong>"View Analytics"</strong> card above to see real-time visitors, countries, and page views on your Vercel project dashboard. It gives you the most accurate data without needing complex code.
-        </p>
-      </div>
-
+      
     </div>
   );
 };

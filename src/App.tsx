@@ -1,4 +1,6 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { useEffect } from 'react'; // Import useEffect
+import { supabase } from './lib/supabase'; // Import supabase
 
 // Layouts
 import MainLayout from './layouts/MainLayout';
@@ -18,13 +20,24 @@ import AddProduct from './pages/admin/AddProduct';
 import EditProduct from './pages/admin/EditProduct';
 
 function App() {
+
+  // TRACK VISITORS
+  useEffect(() => {
+    const trackVisit = async () => {
+      // Check if we already tracked this session to avoid double counting
+      if (!sessionStorage.getItem('visited_luku')) {
+        await supabase.from('page_views').insert([{}]); // Insert empty row with timestamp
+        sessionStorage.setItem('visited_luku', 'true');
+      }
+    };
+    trackVisit();
+  }, []);
+
   return (
     <BrowserRouter>
       <Routes>
         
-        {/* ======================= */}
-        {/* PUBLIC ROUTES           */}
-        {/* ======================= */}
+        {/* PUBLIC ROUTES */}
         <Route path="/" element={<MainLayout />}>
           <Route index element={<Home />} />
           <Route path="product/:id" element={<ProductDetail />} />
@@ -32,14 +45,8 @@ function App() {
           <Route path="contact" element={<Contact />} />
         </Route>
 
-        {/* ======================= */}
-        {/* ADMIN ROUTES            */}
-        {/* ======================= */}
-        
-        {/* 1. Login Page (No Sidebar) */}
+        {/* ADMIN ROUTES */}
         <Route path="/admin/login" element={<AdminLogin />} />
-
-        {/* 2. Admin Panel (Protected - Has Sidebar) */}
         <Route path="/admin" element={<AdminLayout />}>
           <Route index element={<AdminDashboard />} />
           <Route path="products" element={<AdminProducts />} />
