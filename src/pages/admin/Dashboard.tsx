@@ -1,13 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { supabase } from '../../lib/supabase';
-import { TrendingUp, Users, Package, Eye } from 'lucide-react';
+import { ExternalLink } from 'lucide-react';
 
 const Dashboard = () => {
   const [stats, setStats] = useState({
     products: 0,
-    views: 0, 
-    visitors: 0,
   });
 
   useEffect(() => {
@@ -18,70 +16,66 @@ const Dashboard = () => {
 
       setStats({
         products: productCount || 0,
-        views: 1250, 
-        visitors: 340, 
       });
     };
 
     fetchStats();
   }, []);
 
+  // REPLACE WITH YOUR VERCEL PROJECT URL
+  // e.g., https://vercel.com/your-username/luku-best-wholesale/analytics
+  const vercelAnalyticsLink = "https://vercel.com/dashboard";
+
   return (
-    <div className="space-y-6">
-      <h1 className="font-heading text-xl sm:text-2xl font-bold text-text-primary">
+    <div>
+      <h1 className="font-heading text-2xl font-bold text-text-primary mb-8">
         Dashboard Overview
       </h1>
 
-      {/* Stats Grid - Responsive */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-10">
         
-        {/* Card 1: Views */}
-        <div className="bg-bg-surface border border-border-subtle rounded-xl p-4 sm:p-6 hover:border-gold transition-colors">
+        {/* Traffic Card - Now links to Vercel */}
+        <a 
+          href={vercelAnalyticsLink} 
+          target="_blank" 
+          rel="noopener noreferrer"
+          className="bg-bg-surface border border-border-subtle rounded-xl p-6 hover:border-gold transition-colors group cursor-pointer"
+        >
           <div className="flex justify-between items-start mb-2">
-            <p className="text-text-secondary text-xs sm:text-sm">Page Views</p>
-            <Eye className="text-gold" size={18} />
+            <p className="text-text-secondary text-sm">Site Traffic</p>
+            <ExternalLink size={16} className="text-text-secondary group-hover:text-gold transition-colors" />
           </div>
-          <p className="font-heading text-xl sm:text-3xl font-bold text-text-primary">{stats.views.toLocaleString()}</p>
-          <p className="text-[10px] sm:text-xs text-text-secondary mt-1">Last 30 days</p>
+          <p className="font-heading text-2xl font-bold text-text-primary group-hover:text-gold transition-colors">
+            View Analytics
+          </p>
+          <p className="text-xs text-text-secondary mt-1">Opens Vercel Dashboard</p>
+        </a>
+
+        {/* Product Card */}
+        <div className="bg-bg-surface border border-border-subtle rounded-xl p-6">
+          <p className="text-text-secondary text-sm mb-1">Total Bales</p>
+          <p className="font-heading text-3xl font-bold text-gold">{stats.products}</p>
         </div>
 
-        {/* Card 2: Visitors */}
-        <div className="bg-bg-surface border border-border-subtle rounded-xl p-4 sm:p-6 hover:border-gold transition-colors">
-          <div className="flex justify-between items-start mb-2">
-            <p className="text-text-secondary text-xs sm:text-sm">Visitors</p>
-            <Users className="text-gold" size={18} />
+        {/* Quick Links Card */}
+        <div className="bg-bg-surface border border-border-subtle rounded-xl p-6">
+          <p className="text-text-secondary text-sm mb-3">Quick Actions</p>
+          <div className="flex flex-col gap-2">
+            <Link to="/admin/products/new" className="text-gold text-sm hover:underline">
+              + Add New Bale
+            </Link>
+            <a href={vercelAnalyticsLink} target="_blank" rel="noopener noreferrer" className="text-text-secondary text-sm hover:text-gold">
+              Check Visitors
+            </a>
           </div>
-          <p className="font-heading text-xl sm:text-3xl font-bold text-text-primary">{stats.visitors.toLocaleString()}</p>
-          <p className="text-[10px] sm:text-xs text-text-secondary mt-1">Last 30 days</p>
-        </div>
-
-        {/* Card 3: Products */}
-        <div className="bg-bg-surface border border-border-subtle rounded-xl p-4 sm:p-6 hover:border-gold transition-colors">
-          <div className="flex justify-between items-start mb-2">
-            <p className="text-text-secondary text-xs sm:text-sm">Total Bales</p>
-            <Package className="text-gold" size={18} />
-          </div>
-          <p className="font-heading text-xl sm:text-3xl font-bold text-text-primary">{stats.products}</p>
-          <Link to="/admin/products" className="text-[10px] sm:text-xs text-gold hover:underline mt-1 block">Manage</Link>
-        </div>
-
-        {/* Card 4: Growth */}
-        <div className="bg-bg-surface border border-border-subtle rounded-xl p-4 sm:p-6 hover:border-gold transition-colors">
-          <div className="flex justify-between items-start mb-2">
-            <p className="text-text-secondary text-xs sm:text-sm">Growth</p>
-            <TrendingUp className="text-green-500" size={18} />
-          </div>
-          <p className="font-heading text-xl sm:text-3xl font-bold text-green-500">+12%</p>
-          <p className="text-[10px] sm:text-xs text-text-secondary mt-1">Est. Increase</p>
         </div>
 
       </div>
 
-      {/* Info Note */}
-      <div className="bg-gold/5 border border-gold/20 rounded-xl p-4 sm:p-6 text-sm">
-        <h3 className="font-heading font-semibold text-gold mb-1">Traffic Info</h3>
-        <p className="text-text-secondary text-xs sm:text-sm">
-          Traffic stats are simulated. Connect Vercel Analytics for real data.
+      <div className="bg-gold/5 border border-gold/20 rounded-xl p-6">
+        <h3 className="font-heading font-semibold text-gold mb-2">How to see detailed stats</h3>
+        <p className="text-text-secondary text-sm">
+          Click the <strong>"View Analytics"</strong> card above to see real-time visitors, countries, and page views on your Vercel project dashboard. It gives you the most accurate data without needing complex code.
         </p>
       </div>
 
